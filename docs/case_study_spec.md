@@ -57,6 +57,8 @@ One block per contract, in this order:
 - How large a rate change a star step requires: measure cut points are not modeled.
 - Anything about changes elsewhere: cut points and the CAI category are held fixed.
 - Any year but 2027.
+- Timing: the 2027 ratings use 2025 HEDIS data and spring-2026 CAHPS, so this is a retrospective sensitivity analysis. Actions taken now affect 2028 and later ratings.
+- Improvement stars: C29 and D04 are held at their published values. In practice a higher measure score would probably raise the improvement star too, so the what-if likely understates the benefit of a move.
 
 ## Done when
 - Output exists for 2 contracts chosen by the picking rule, without changing the selection rule.
