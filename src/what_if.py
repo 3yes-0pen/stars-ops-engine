@@ -1,7 +1,5 @@
 from itertools import combinations
-
 import pandas as pd
-
 import engine as E
 import loader as L
 
@@ -37,7 +35,8 @@ def search(stars, weights, thresholds, cai, effort, direction, max_moves=3):
             if crossed:
                 rows.append({"moves": combo, "n_moves": k,
                              "effort": sum(effort[c] for c in combo),
-                             "raw": res["raw"], "rating": res["rating"]})
+                             "raw": max(res["with"]["raw"], res["without"]["raw"]),
+                             "rating": res["rating"]})
     cols = ["moves", "n_moves", "effort", "raw", "rating"]
     if not rows:
         return pd.DataFrame(columns=cols)
