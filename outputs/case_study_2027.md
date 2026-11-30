@@ -42,7 +42,7 @@ Proof: re-running C01 through overall() moves the rating 3.5 to 4.0 (run chosen:
 
 ### Held fixed and not modeled
 
-- Held fixed: reward-factor thresholds, the contract's CAI category, every other measure's star, and the improvement stars (C29, D04). Improvement stars would probably rise if other measures did, so these results likely understate the benefit of a move.
+- Held fixed: reward-factor thresholds, the contract's CAI category, every other measure's star, and the improvement stars (C29, D04). Improvement stars would probably move in the same direction as the other measures, so the size of any change is likely understated.
 - Levers excluded: C29 and D04 (a star but no published rate), D02 and D03 (dropped by the engine; C27 and C28 count instead), unrated measures, and any move outside 1 to 5 stars.
 - Effort units (1 to 5, by measure category) are an assumption, not data and not dollars. See data/reference/effort_assumptions.csv.
 - How large a rate change a star step requires is not modeled. Rates are as published; for some measures, such as readmissions, lower is better.
@@ -92,7 +92,7 @@ Proof: re-running C01, C12 through overall() moves the rating 4.0 to 3.5 (run ch
 
 ### Held fixed and not modeled
 
-- Held fixed: reward-factor thresholds, the contract's CAI category, every other measure's star, and the improvement stars (C29, D04). Improvement stars would probably rise if other measures did, so these results likely understate the benefit of a move.
+- Held fixed: reward-factor thresholds, the contract's CAI category, every other measure's star, and the improvement stars (C29, D04). Improvement stars would probably move in the same direction as the other measures, so the size of any change is likely understated.
 - Levers excluded: C29 and D04 (a star but no published rate), D02 and D03 (dropped by the engine; C27 and C28 count instead), unrated measures, and any move outside 1 to 5 stars.
 - Effort units (1 to 5, by measure category) are an assumption, not data and not dollars. See data/reference/effort_assumptions.csv.
 - How large a rate change a star step requires is not modeled. Rates are as published; for some measures, such as readmissions, lower is better.

@@ -116,13 +116,14 @@ def md_table(df, digits=4):
 
 def footer():
     return ["### Held fixed and not modeled", "",
-            "- Held fixed: reward-factor thresholds, the contract's CAI category, every other measure's star, and the improvement stars (C29, D04). Improvement stars would probably rise if other measures did, so these results likely understate the benefit of a move.",
+            "- Held fixed: reward-factor thresholds, the contract's CAI category, every other measure's star, and the improvement stars (C29, D04). Improvement stars would probably move in the same direction as the other measures, so the size of any change is likely understated.",
             "- Levers excluded: C29 and D04 (a star but no published rate), D02 and D03 (dropped by the engine; C27 and C28 count instead), unrated measures, and any move outside 1 to 5 stars.",
             "- Effort units (1 to 5, by measure category) are an assumption, not data and not dollars. See data/reference/effort_assumptions.csv.",
             "- How large a rate change a star step requires is not modeled. Rates are as published; for some measures, such as readmissions, lower is better.",
             "- Timing: the 2027 ratings use 2025 HEDIS data and spring 2026 CAHPS, so this is a retrospective sensitivity analysis. Actions taken now affect 2028 and later ratings.",
             "- Year: 2027 only. No member-level targeting.",
-            "- These two contracts were chosen by the frozen rule in docs/case_study_spec.md: the closest to 3.75 on each side. They are the most boundary-sensitive contracts, not typical ones.", ""]
+            "- These two contracts were chosen by the frozen rule in docs/case_study_spec.md: the closest to 3.75 on each side. They are the most boundary-sensitive contracts, not typical ones.",
+            ""]
 
 
 def render(cid, direction, contracts, stars, weights, thresholds, effort):
