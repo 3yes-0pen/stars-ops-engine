@@ -1,8 +1,14 @@
 import pytest
 
-from loader import load_contracts, load_stars, load_thresholds, load_weights
+from loader import INTERIM, load_contracts, load_stars, load_thresholds, load_weights
+
+needs_interim = pytest.mark.skipif(
+    not (INTERIM / "summary_2027.parquet").exists(),
+    reason="interim data not built; run python src/ingest.py 2027",
+)
 
 
+@needs_interim
 def test_population_counts_match_the_preregistration():
     c = load_contracts()
     assert len(c) == 508
@@ -25,6 +31,7 @@ def test_thresholds_match_tables_8_and_9():
     assert t["without"]["var_p30"] == pytest.approx(0.999552)
 
 
+@needs_interim
 def test_every_rated_contract_has_stars_and_a_cai_category():
     c = load_contracts()
     s = load_stars()
