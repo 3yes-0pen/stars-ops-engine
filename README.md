@@ -1,14 +1,14 @@
 # Stars Quality Gap Ops Engine
 
-The project has two halves. First, an engine that reproduces CMS's published 2027 Overall rating from published measure stars, validated against thresholds I froze before the first full run. That is the proof the numbers can be trusted ([results](outputs/backtest_2027.md)). Second, a what-if built on that engine: how close a contract is to a rating boundary, and what the smallest star moves are to cross it ([case study](outputs/case_study_2027.md)).
+The project has two halves. First, an engine that reproduces CMS's published 2027 Overall rating from published measure stars, validated against pass bars I froze before the first full run. That is the proof the numbers can be trusted ([results](outputs/backtest_2027.md)). Second, a what-if built on that engine: how close a contract is to a rating boundary, and what the smallest star moves are to cross it ([case study](outputs/case_study_2027.md)).
 
 ## The claim
 
-Three terms first. CMS rates *contracts*, which is roughly a health plan. A contract's Overall rating starts as a score (for example 3.7368) that CMS rounds to the nearest half star, so **3.75 is the line between 3.5 and 4.0 stars**. The score is built from *measures*, which are individual quality checks such as a cancer screening rate. Each measure has a star from 1 to 5 and a *weight* that sets how much it counts. A *move* below means one measure changing by one star.
+A few terms first. CMS rates *contracts*, which is roughly a health plan. A contract's Overall rating starts as a score (for example 3.7368) that CMS rounds to the nearest half star, so **3.75 is the line between 3.5 and 4.0 stars**. The score is built from *measures*, which are individual quality checks such as a cancer screening rate. Each measure has a star from 1 to 5 and a *weight* that sets how much it counts. A *move* below means one measure changing by one star.
 
 Given each contract's published measure stars, the engine reproduces CMS's published 2027 Overall rating exactly for **410 of 411 headline contracts (99.8%)**. It agrees on which side of the 4.0 line a contract falls for **411 of 411**. The pass bars were frozen in a preregistration (git tag `prereg-frozen`) before any full-population match rate was computed: exact match of at least 97% and 4.0 agreement of at least 98%.
 
-What this shows: the aggregation step is right. That means the weights, the reward factor, the CAI adjustment, the with/without-improvement-measures runs, the 4+ rule and the rounding. What it does not show: how CMS turns a measure's rate into a star. Published stars, including CAHPS-type and improvement-measure stars, are taken as given.
+What this shows: for 2027, the aggregation step reproduces CMS's published result. That means the weights, the reward factor, the CAI adjustment, the with/without-improvement-measures runs, the 4+ rule and the rounding. What it does not show: how CMS turns a measure's rate into a star. Published stars, including CAHPS-type and improvement-measure stars, are taken as given.
 
 Data: the CMS 2027 Star Ratings data tables and the 2027 Technical Notes (09/30/2026 copy), pinned by SHA-256 hash in `docs/provenance.md`. The tested population is the 508 contracts with a numeric published Overall rating.
 
@@ -52,16 +52,16 @@ The weighted mean of measure stars alone reproduces 275 of 411 (66.9%). The rewa
 | H5106 | 3.5 | What moves it to 4.0? | **One star on any of 15 process measures (effort 2) is enough.** |
 | H5496 | 4.0 | What would drop it below 4.0? | **At least two moves carrying 4 or more weight together; no single move is enough. The cheapest tied set (90 combinations, effort 5) pairs a weight-1 process measure with a weight-3 intermediate-outcome measure.** |
 
-Full tables, tied sets, a stability check and the proof lines are in [`outputs/case_study_2027.md`](outputs/case_study_2027.md). The two contracts were chosen by a rule frozen in `docs/case_study_spec.md`: the contracts closest to the 3.75 boundary on each side. They are the most boundary-sensitive contracts, not typical ones.
+Full tables, tied sets, a stability check and the proof lines are in [`outputs/case_study_2027.md`](outputs/case_study_2027.md). The two contracts were chosen by a rule frozen in `docs/case_study_spec.md`: the contracts closest to the 3.75 boundary on each side. They are the two contracts closest to 3.75 on the run CMS used, not typical ones. For H5496 that run is not the binding one: its real room is wider, as finding 1 shows.
 
 This is a retrospective sensitivity analysis. The 2027 ratings use 2025 HEDIS data and spring 2026 CAHPS, so actions taken now affect 2028 and later ratings.
 
 ## Limitations
 
-- **Published stars are taken as given.** I do not recompute how a rate becomes a star (cut points), and CAHPS-type stars follow percentile and significance rules I do not model.
+- **The engine takes published stars as given.** A separate first-pass check (src/layer0.py, report in docs/diagnose_layer0_2027.txt) recomputed stars from published scores and cut points. For measures that are not CAHPS-type, 99.2% of rows match (16,601 of 16,736). 127 of the 135 mismatches are in disaster-flagged contracts, which is consistent with CMS keeping the better of two years, but I did not test that mechanism. CAHPS-type stars match 87.4% because they follow percentile and significance rules I do not model.
 - **Effort is assumed.** It is a relative 1-to-5 scale by measure category, with sourced rationales in `data/reference/effort_assumptions.csv`. It is not a cost.
 - **Everything else is held fixed in a what-if.** That means every other measure's star, the improvement stars (C29, D04), the reward-factor thresholds and the contract's CAI category. Improvement stars would probably move in the same direction as other measures, so the size of any change is likely understated.
-- **One year and contract level only.** I tested 2027. There is no member-level targeting.
+- **One year and contract level only.** I tested 2027, and the rules were written from the 2027 Technical Notes; the one rule change after seeing backtest results is D1. There is no member-level targeting.
 - **The disaster hold-harmless for new measures is not applied.** It affects only contracts with 25% or more of members affected, which are outside the headline.
 - **One unexplained miss** (H5141), and CMS itself says exact replication is not possible (Technical Notes p. 24).
 - **Two case studies** is an illustration, not a sample.
@@ -79,7 +79,20 @@ The full list of choices and what is left out on purpose is in `docs/assumptions
 | `docs/evidence_log.md` | Each claim with its source page or data check and a status |
 | `docs/case_study_spec.md` | The case-study design, written before any case-study code |
 | `outputs/case_selection_2027.md` | How the two contracts were picked |
+| docs/diagnose_layer0_2027.txt | Where stars recomputed from scores and cut points disagree with published stars, and why published stars are taken as given |
 
-## Reproduce
-
-[TODO: reproduce steps, written with the final fresh-clone check]
+## Reproduce; What's where
+| Path | What it is |
+|---|---|
+| src/ingest.py	| Builds data/interim/ from the raw CMS CSVs and runs integrity checks
+| src/loader.py, src/engine.py	The engine. loader.py | reads the reference tables and contract data; engine.py computes the Overall rating
+| src/backtest.py	| The evaluation: engine versus published rating, writes outputs/backtest_2027.md
+| src/select_cases.py, src/what_if.py, src/report.py	| The case study: pick the contracts, search the star moves, write outputs/case_study_2027.md
+| src/make_figure.py	| Draws the ladder figure from the backtest report
+| src/layer0.py, src/diagnose_layer0.py	| First-pass check: recompute measure stars from scores and cut points and explain where they disagree with published stars (docs/diagnose_layer0_2027.txt). | Not needed to reproduce the results
+| src/population.py, src/profile_raw.py	| Early exploration: population counts and a profile of the raw files. Not needed to reproduce the results
+| data/reference/	Weights, thresholds, CAI values and effort assumptions | keyed by hand from the Technical Notes
+| docs/	| The evidence trail (see Evidence chain above)
+| outputs/	| Generated reports and the figure
+| tests/ | The test suite
+| raw/, data/interim/	| Not in the repository; rebuilt by the steps above
