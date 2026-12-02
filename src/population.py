@@ -1,3 +1,4 @@
+"""population.py: print the population counts (735 contracts, 508 with a numeric Overall, 92 disaster-flagged, 5 Puerto Rico-only, 411 headline). Run from the repo root after ingest.py."""
 import pandas as pd
 
 s = pd.read_parquet("data/interim/summary_2027.parquet")
