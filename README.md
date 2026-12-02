@@ -81,18 +81,67 @@ The full list of choices and what is left out on purpose is in `docs/assumptions
 | `outputs/case_selection_2027.md` | How the two contracts were picked |
 | docs/diagnose_layer0_2027.txt | Where stars recomputed from scores and cut points disagree with published stars, and why published stars are taken as given |
 
-## Reproduce; What's where
+## Reproduce
+
+Tested from a fresh clone with Python 3.11 on macOS. The CMS source files are not in the repository: `docs/provenance.md` lists each file's source URL and SHA-256 hash. You only need the 2027 data tables ZIP to rebuild everything below.
+
+**1. Clone and install**
+
+```
+git clone https://github.com/3yes-0pen/stars-ops-engine.git
+cd stars-ops-engine
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+**2. Get the 2027 data tables.** Download the ZIP, check it is the same file I used, and unzip it in place:
+
+```
+mkdir -p raw/data_tables/2027
+curl -L -o raw/data_tables/2027/2027-star-ratings-data-tables-oct-8-2026.zip "https://www.cms.gov/files/zip/2027-star-ratings-data-tables-oct-8-2026.zip"
+shasum -a 256 raw/data_tables/2027/2027-star-ratings-data-tables-oct-8-2026.zip
+unzip -q raw/data_tables/2027/2027-star-ratings-data-tables-oct-8-2026.zip -d raw/data_tables/2027
+```
+
+The hash should be `2704032d3f72e71a763aac075a8449e382ca07834417b1da53995b70d54e9967`. This download matched on 2 December 2026. If the link has moved, find the file on CMS's Star Ratings data page; if the hash differs, CMS has replaced the file.
+
+**3. Build the data and run the tests**
+
+```
+python src/ingest.py 2027
+pytest -q
+```
+
+Expect `72 passed`. Before step 2 the same command gives 69 passed and 3 skipped; the skipped tests need the data that `ingest.py` builds.
+
+**4. Regenerate the results**
+
+```
+python src/backtest.py
+python src/select_cases.py
+python src/report.py
+python src/make_figure.py
+git status -sb
+```
+
+`git status` should show no changed files: every committed output is regenerated exactly. (Checked from a fresh clone.)
+
+If CMS has moved or replaced a file, the hash still tells you whether a copy you find elsewhere is the same file. It cannot recover a file that is gone.
+
+## What's where
+
 | Path | What it is |
 |---|---|
-| src/ingest.py	| Builds data/interim/ from the raw CMS CSVs and runs integrity checks
-| src/loader.py, src/engine.py	The engine. loader.py | reads the reference tables and contract data; engine.py computes the Overall rating
-| src/backtest.py	| The evaluation: engine versus published rating, writes outputs/backtest_2027.md
-| src/select_cases.py, src/what_if.py, src/report.py	| The case study: pick the contracts, search the star moves, write outputs/case_study_2027.md
-| src/make_figure.py	| Draws the ladder figure from the backtest report
-| src/layer0.py, src/diagnose_layer0.py	| First-pass check: recompute measure stars from scores and cut points and explain where they disagree with published stars (docs/diagnose_layer0_2027.txt). | Not needed to reproduce the results
-| src/population.py, src/profile_raw.py	| Early exploration: population counts and a profile of the raw files. Not needed to reproduce the results
-| data/reference/	Weights, thresholds, CAI values and effort assumptions | keyed by hand from the Technical Notes
-| docs/	| The evidence trail (see Evidence chain above)
-| outputs/	| Generated reports and the figure
-| tests/ | The test suite
-| raw/, data/interim/	| Not in the repository; rebuilt by the steps above
+| `src/ingest.py` | Builds `data/interim/` from the raw CMS CSVs and runs integrity checks |
+| `src/loader.py`, `src/engine.py` | The engine. `loader.py` reads the reference tables and contract data; `engine.py` computes the Overall rating |
+| `src/backtest.py` | The evaluation: engine versus published rating, writes `outputs/backtest_2027.md` |
+| `src/select_cases.py`, `src/what_if.py`, `src/report.py` | The case study: pick the contracts, search the star moves, write `outputs/case_study_2027.md` |
+| `src/make_figure.py` | Draws the ladder figure from the backtest report |
+| `src/layer0.py`, `src/diagnose_layer0.py` | First-pass check: recompute measure stars from scores and cut points and explain where they disagree with published stars (`docs/diagnose_layer0_2027.txt`). Not needed to reproduce the results |
+| `src/population.py`, `src/profile_raw.py` | Early exploration: population counts and a profile of the raw files. Not needed to reproduce the results |
+| `data/reference/` | Weights, thresholds, CAI values and effort assumptions, keyed by hand from the Technical Notes |
+| `docs/` | The evidence trail (see Evidence chain above) |
+| `outputs/` | Generated reports and the figure |
+| `tests/` | The test suite |
+| `raw/`, `data/interim/` | Not in the repository; rebuilt by the steps above |
